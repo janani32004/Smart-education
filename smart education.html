@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-lang-key="pageTitle">REQUES Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom Styles -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #fdfaf6; /* Warm off-white */
+        }
+        /* Custom colors */
+        .text-primary { color: #00796b; } /* Friendly Teal */
+        .bg-primary { background-color: #00796b; }
+        .bg-primary-light { background-color: #e0f2f1; }
+        .border-primary { border-color: #00796b; }
+        
+        .tab-btn {
+            @apply px-4 py-2 font-semibold text-gray-600 rounded-t-lg transition-colors duration-200;
+        }
+        .tab-btn.active {
+            @apply bg-white text-primary border-b-2 border-primary;
+        }
+        .tab-content {
+            @apply hidden p-5 bg-white rounded-b-lg;
+        }
+        .tab-content.active {
+            @apply block;
+        }
+
+        /* Chatbot styles */
+        #chatbot-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+        }
+        #chatbot-toggle {
+            background-color: #00796b; /* Teal */
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+        }
+        #chatbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+        #chatbot-window {
+            display: none;
+            width: 350px;
+            height: 450px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            flex-direction: column;
+            overflow: hidden;
+            position: absolute;
+            bottom: 80px; /* Position above the toggle */
+            right: 0;
+            border: 1px solid #e0e0e0;
+        }
+        #chat-header {
+            background-color: #00796b;
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+            text-align: center;
+            border-radius: 12px 12px 0 0;
+        }
+        #chat-body {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+        #chat-footer {
+            display: flex;
+            padding: 0.75rem;
+            border-top: 1px solid #eee;
+            background: #fff;
+        }
+        #chat-input {
+            flex-grow: 1;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        #chat-send {
+            background-color: #00796b;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            margin-left: 0.5rem;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-message {
+            margin-bottom: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 10px;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+        .chat-message.user {
+            background-color: #00796b;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 2px;
+        }
+        .chat-message.bot {
+            background-color: #e0e0e0;
+            color: #333;
+            margin-right: auto;
+            border-bottom-left-radius: 2px;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-3xl font-bold text-primary" data-lang-key="navTitle">REQUES Portal</h1>
+            <div class="flex items-center">
+                <!-- Language Selector -->
+                <select id="language-switcher" class="border border-gray-300 rounded-md p-2 text-gray-700">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी (Hindi)</option>
+                    <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div class="container mx-auto p-6">
+
+        <!-- Hero Section -->
+        <header class="text-center bg-white p-12 rounded-xl shadow-lg mb-8 border border-gray-200">
+            <h2 class="text-4xl font-bold text-gray-800 mb-3" data-lang-key="heroTitle">Welcome, Future Leader!</h2>
+            <p class="text-lg text-gray-600" data-lang-key="heroSubtitle">Your journey starts here. We've gathered all the tools you need to succeed.</p>
+        </header>
+
+        <!-- Main Features Grid -->
+        <div class="grid md:grid-cols-2 gap-8">
+
+            <!-- 1. Scholarship Information -->
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                <h3 class="text-2xl font-semibold text-primary mb-4" data-lang-key="scholarshipTitle">Scholarship Info</h3>
+                <p class="text-gray-700 mb-6" data-lang-key="scholarshipDesc">Explore scholarships to fund your dreams. We've collected them all in one place for you.</p>
+                <div id="scholarship-card-container" class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                    <!-- Scholarship cards will be inserted here -->
+                </div>
+            </div>
+
+            <!-- 2. Study Materials -->
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                <h3 class="text-2xl font-semibold text-primary mb-4" data-lang-key="studyTitle">Study Materials</h3>
+                <p class="text-gray-700 mb-6" data-lang-key="studyDesc">Get help with your classes. Access notes and watch helpful videos to learn at your own pace.</p>
+                <div id="study-card-container" class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                    <!-- Study cards will be inserted here -->
+                </div>
+            </div>
+
+            <!-- 3. Leaf Diagnosis Tool -->
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                <h3 class="text-2xl font-semibold text-primary mb-4" data-lang-key="leafTitle">Leaf Diagnosis</h3>
+                <p class="text-gray-700 mb-6" data-lang-key="leafDesc">Help your family's farm. Upload a photo of a sick leaf, and we'll help identify the problem and suggest a solution.</p>
+                <input type="file" id="leaf-uploader" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary-light file:text-primary hover:file:bg-teal-100 mb-4 cursor-pointer"/>
+                <button id="diagnose-button" class="w-full bg-primary text-white px-4 py-2 rounded-lg hover:bg-opacity-90 font-semibold" data-lang-key="leafButton">Analyze Leaf</button>
+                <div id="diagnosis-result" class="mt-4 text-gray-700">
+                    <!-- Diagnosis result will appear here -->
+                </div>
+            </div>
+
+            <!-- 4. Community Hub (Mentors & Teachers) -->
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                <div class="flex border-b border-gray-200 mb-4">
+                    <button id="mentor-tab" class="tab-btn active" data-tab="mentor-content" data-lang-key="mentorTab">Find a Mentor</button>
+                    <button id="teacher-tab" class="tab-btn" data-tab="teacher-content" data-lang-key="teacherTab">Teacher's Corner</button>
+                </div>
+                
+                <!-- Mentor Content -->
+                <div id="mentor-content" class="tab-content active">
+                    <h3 class="text-2xl font-semibold text-primary mb-4" data-lang-key="mentorTitle">Find a Mentor</h3>
+                    <p class="text-gray-700 mb-6" data-lang-key="mentorDesc">Feeling stuck? Need advice on careers or classes? Connect with experienced mentors who are here to help you.</p>
+                    <button class="w-full bg-primary text-white px-4 py-2 rounded-lg hover:bg-opacity-90 font-semibold" data-lang-key="mentorButton">Connect Now</button>
+                </div>
+                
+                <!-- Teacher Content (Timetable Generator) -->
+                <div id="teacher-content" class="tab-content">
+                    <h3 class="text-2xl font-semibold text-primary mb-4" data-lang-key="teacherTitle">Timetable Generator</h3>
+                    <p class="text-gray-700 mb-4" data-lang-key="teacherDesc">A simple tool to help you generate a random class schedule.</p>
+                    <div class="space-y-3">
+                        <div>
+                            <label for="tt-subjects" class="block text-sm font-medium text-gray-700" data-lang-key="ttLabelSubjects">Subjects (comma-separated):</label>
+                            <input type="text" id="tt-subjects" class="mt-1 block w-full border border-gray-300 rounded-md p-2" placeholder="Math, Science, English">
+                        </div>
+                        <div>
+                            <label for="tt-periods" class="block text-sm font-medium text-gray-700" data-lang-key="ttLabelPeriods">Periods per day:</label>
+                            <input type="number" id="tt-periods" class="mt-1 block w-full border border-gray-300 rounded-md p-2" value="6">
+                        </div>
+                        <div>
+                            <label for="tt-days" class="block text-sm font-medium text-gray-700" data-lang-key="ttLabelDays">Number of days:</label>
+                            <input type="number" id="tt-days" class="mt-1 block w-full border border-gray-300 rounded-md p-2" value="5">
+                        </div>
+                        <button id="tt-generate-btn" class="w-full bg-primary text-white px-4 py-2 rounded-lg hover:bg-opacity-90 font-semibold" data-lang-key="ttButton">Generate</button>
+                    </div>
+                </div>
+                <div id="tt-result" class="mt-4 overflow-x-auto">
+                    <!-- Timetable will be generated here -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Chatbot Container -->
+    <div id="chatbot-container">
+        <div id="chatbot-window">
+            <div id="chat-header" data-lang-key="chatHeader">How can I help you?</div>
+            <div id="chat-body">
+                <div class="chat-message bot" data-lang-key="chatWelcome">Welcome! Ask me about scholarships, study materials, or leaf diagnosis.</div>
+            </div>
+            <div id="chat-footer">
+                <input type="text" id="chat-input" placeholder="Type your message..." data-lang-key="chatPlaceholder">
+                <button id="chat-send">&#10148;</button>
+            </div>
+        </div>
+        <div id="chatbot-toggle">
+            <span>&#128172;</span> <!-- Speech bubble emoji -->
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // --- DATA FOR THE WEBSITE ---
+
+            // Defines all text translations for different languages
+            const languageContent = {
+                en: {
+                    pageTitle: "REQUES Portal",
+                    navTitle: "REQUES Portal",
+                    heroTitle: "Welcome, Future Leader!",
+                    heroSubtitle: "Your journey starts here. We've gathered all the tools you need to succeed.",
+                    scholarshipTitle: "Scholarship Info",
+                    scholarshipDesc: "Explore scholarships to fund your dreams. We've collected them all in one place for you.",
+                    studyTitle: "Study Materials",
+                    studyDesc: "Get help with your classes. Access notes and watch helpful videos to learn at your own pace.",
+                    leafTitle: "Leaf Diagnosis",
+                    leafDesc: "Help your family's farm. Upload a photo of a sick leaf, and we'll help identify the problem and suggest a solution.",
+                    leafButton: "Analyze Leaf",
+                    mentorTab: "Find a Mentor",
+                    teacherTab: "Teacher's Corner",
+                    mentorTitle: "Find a Mentor",
+                    mentorDesc: "Feeling stuck? Need advice on careers or classes? Connect with experienced mentors who are here to help you.",
+                    mentorButton: "Connect Now",
+                    teacherTitle: "Timetable Generator",
+                    teacherDesc: "A simple tool to help you generate a random class schedule.",
+                    ttLabelSubjects: "Subjects (comma-separated):",
+                    ttLabelPeriods: "Periods per day:",
+                    ttLabelDays: "Number of days:",
+                    ttButton: "Generate",
+                    ttHeaderDay: "Day",
+                    ttHeaderPeriod: "Period",
+                    schCardLink: "Apply Now",
+                    schNationalMeritTitle: "National Merit Scholarship",
+                    schNationalMeritDesc: "For students with excellent academic records.",
+                    schNationalMeritAmount: "₹50,000 / year",
+                    schNationalMeritEligibility: "Top 1% in 12th Std",
+                    schNationalMeritDeadline: "Deadline: Oct 31, 2025",
+                    schRuralTalentTitle: "Rural Talent Scholarship",
+                    schRuralTalentDesc: "Specific aid for students from rural districts.",
+                    schRuralTalentAmount: "₹25,000 one-time",
+                    schRuralTalentEligibility: "Must have rural district certificate",
+                    schRuralTalentDeadline: "Deadline: Nov 15, 2025",
+                    schAgriTechTitle: "Agri-Tech Innovators Grant",
+                    schAgriTechDesc: "For students pursuing degrees in agriculture or technology.",
+                    schAgriTechAmount: "₹1,00,000 project grant",
+                    schAgriTechEligibility: "Enrolled in B.Tech/B.Sc Agri.",
+                    schAgriTechDeadline: "Deadline: Dec 1, 2025",
+                    studyCardViewNotes: "View Notes",
+                    studyCardWatchVideo: "Watch Video",
+                    studyMathTitle: "Mathematics",
+                    studyScienceTitle: "Science",
+                    studyComputerTitle: "Basic Computer Skills",
+                    studyAgriTitle: "Introduction to Agriculture",
+                    diagResultTitle: "Analysis Complete",
+                    diagResultProb: "Problem: Powdery Mildew",
+                    diagResultSol: "Solution: Apply neem oil or a suitable fungicide. Ensure proper air circulation.",
+                    diagError: "Please upload an image first.",
+                    chatHeader: "How can I help you?",
+                    chatWelcome: "Welcome! Ask me about scholarships, study materials, or leaf diagnosis.",
+                    chatPlaceholder: "Type your message...",
+                    chatResponseScholarship: "You can find all available scholarships in the 'Scholarship Info' card. I see the Rural Talent Scholarship and the National Merit Scholarship available!",
+                    chatResponseStudy: "The 'Study Materials' card has links to notes and videos for subjects like Math, Science, and Computers. Is there a specific subject you need help with?",
+                    chatResponseLeaf: "Please upload a photo of the leaf in the 'Leaf Diagnosis' card. Once you upload it, I can help find a solution.",
+                    chatResponseMentor: "The 'Community Hub' card has a 'Find a Mentor' tab. You can click 'Connect Now' to get started.",
+                    chatResponseDefault: "I'm sorry, I'm not sure how to help with that. You can try asking about scholarships, study materials, mentors, or leaf diagnosis."
+                },
+                hi: {
+                    pageTitle: "रिक्वेस्ट पोर्टल",
+                    navTitle: "रिक्वेस्ट पोर्टल",
+                    heroTitle: "भविष्य के नेता, आपका स्वागत है!",
+                    heroSubtitle: "आपकी यात्रा यहाँ से शुरू होती है। हमने आपकी सफलता के लिए सभी उपकरण एकत्र किए हैं।",
+                    scholarshipTitle: "छात्रवृत्ति जानकारी",
+                    scholarshipDesc: "अपने सपनों को पूरा करने के लिए छात्रवृत्तियां खोजें। हमने उन सभी को आपके लिए एक ही स्थान पर एकत्र किया है।",
+                    studyTitle: "अध्ययन सामग्री",
+                    studyDesc: "अपनी कक्षाओं में सहायता प्राप्त करें। नोट्स एक्सेस करें और अपनी गति से सीखने के लिए उपयोगी वीडियो देखें।",
+                    leafTitle: "पत्ती निदान",
+                    leafDesc: "अपने परिवार के खेत की मदद करें। एक बीमार पत्ते की तस्वीर अपलोड करें, और हम समस्या की पहचान करने और समाधान सुझाने में मदद करेंगे।",
+                    leafButton: "पत्ती का विश्लेषण करें",
+                    mentorTab: "एक संरक्षक खोजें",
+                    teacherTab: "शिक्षक कॉर्नर",
+                    mentorTitle: "एक संरक्षक खोजें",
+                    mentorDesc: "फंसा हुआ महसूस कर रहे हैं? करियर या कक्षाओं पर सलाह चाहिए? अनुभवी संरक्षकों से जुड़ें जो आपकी मदद के लिए यहां हैं।",
+                    mentorButton: "अभी जुड़ें",
+                    teacherTitle: "समय सारिणी जनरेटर",
+                    teacherDesc: "एक यादृच्छिक कक्षा अनुसूची बनाने में आपकी सहायता करने के लिए एक सरल उपकरण।",
+                    ttLabelSubjects: "विषय (अल्पविराम से अलग):",
+                    ttLabelPeriods: "प्रति दिन पीरियड्स:",
+                    ttLabelDays: "दिनों की संख्या:",
+                    ttButton: "बनाएँ",
+                    ttHeaderDay: "दिन",
+                    ttHeaderPeriod: "पीरियड",
+                    schCardLink: "अभी आवेदन करें",
+                    schNationalMeritTitle: "राष्ट्रीय योग्यता छात्रवृत्ति",
+                    schNationalMeritDesc: "उत्कृष्ट अकादमिक रिकॉर्ड वाले छात्रों के लिए।",
+                    schNationalMeritAmount: "₹50,000 / वर्ष",
+                    schNationalMeritEligibility: "12वीं कक्षा में शीर्ष 1%",
+                    schNationalMeritDeadline: "अंतिम तिथि: 31 अक्टूबर, 2025",
+                    schRuralTalentTitle: "ग्रामीण प्रतिभा छात्रवृत्ति",
+                    schRuralTalentDesc: "ग्रामीण जिलों के छात्रों के लिए विशिष्ट सहायता।",
+                    schRuralTalentAmount: "₹25,000 एकमुश्त",
+                    schRuralTalentEligibility: "ग्रामीण जिला प्रमाण पत्र होना चाहिए",
+                    schRuralTalentDeadline: "अंतिम तिथि: 15 नवंबर, 2025",
+                    schAgriTechTitle: "एग्री-टेक इनोवेटर्स ग्रांट",
+                    schAgriTechDesc: "कृषि या प्रौद्योगिकी में डिग्री करने वाले छात्रों के लिए।",
+                    schAgriTechAmount: "₹1,00,000 परियोजना अनुदान",
+                    schAgriTechEligibility: "बी.टेक/बी.एससी कृषि में नामांकित",
+                    schAgriTechDeadline: "अंतिम तिथि: 1 दिसंबर, 2025",
+                    studyCardViewNotes: "नोट्स देखें",
+                    studyCardWatchVideo: "वीडियो देखें",
+                    studyMathTitle: "गणित",
+                    studyScienceTitle: "विज्ञान",
+                    studyComputerTitle: "बेसिक कंप्यूटर कौशल",
+                    studyAgriTitle: "कृषि का परिचय",
+                    diagResultTitle: "विश्लेषण पूरा हुआ",
+                    diagResultProb: "समस्या: पाउडरी मिल्ड्यू (चूर्णिल आसिता)",
+                    diagResultSol: "समाधान: नीम के तेल या उपयुक्त कवकनाशी का प्रयोग करें। उचित वायु संचार सुनिश्चित करें।",
+                    diagError: "कृपया पहले एक छवि अपलोड करें।",
+                    chatHeader: "मैं आपकी कैसे मदद कर सकता हूँ?",
+                    chatWelcome: "आपका स्वागत है! मुझसे छात्रवृत्ति, अध्ययन सामग्री, या पत्ती निदान के बारे में पूछें।",
+                    chatPlaceholder: "अपना संदेश टाइप करें...",
+                    chatResponseScholarship: "आप 'छात्रवृत्ति जानकारी' कार्ड में सभी उपलब्ध छात्रवृत्तियाँ पा सकते हैं। मुझे ग्रामीण प्रतिभा छात्रवृत्ति और राष्ट्रीय योग्यता छात्रवृत्ति दिख रही है!",
+                    chatResponseStudy: "'अध्ययन सामग्री' कार्ड में गणित, विज्ञान और कंप्यूटर जैसे विषयों के नोट्स और वीडियो के लिंक हैं। क्या कोई विशिष्ट विषय है जिसमें आपको सहायता चाहिए?",
+                    chatResponseLeaf: "कृपया 'पत्ती निदान' कार्ड में पत्ती की एक तस्वीर अपलोड करें। आपके अपलोड करने के बाद, मैं एक समाधान खोजने में मदद कर सकता हूँ।",
+                    chatResponseMentor: "'कम्युनिटी हब' कार्ड में 'एक संरक्षक खोजें' टैब है। आप शुरू करने के लिए 'अभी जुड़ें' पर क्लिक कर सकते हैं।",
+                    chatResponseDefault: "मुझे खेद है, मुझे यकीन नहीं है कि इसमें कैसे मदद की जाए। आप छात्रवृत्ति, अध्ययन सामग्री, संरक्षक, या पत्ती निदान के बारे में पूछने का प्रयास कर सकते हैं।"
+                },
+                kn: {
+                    pageTitle: "ರಿಕ್ವೆಸ್ಟ್ ಪೋರ್ಟಲ್",
+                    navTitle: "ರಿಕ್ವೆಸ್ಟ್ ಪೋರ್ಟಲ್",
+                    heroTitle: "ಭವಿಷ್ಯದ ನಾಯಕರೇ, ಸ್ವಾಗತ!",
+                    heroSubtitle: "ನಿಮ್ಮ ಪಯಣ ಇಲ್ಲಿಂದ ಆರಂಭವಾಗುತ್ತದೆ. ನೀವು ಯಶಸ್ವಿಯಾಗಲು ಬೇಕಾದ ಎಲ್ಲಾ ಸಾಧನಗಳನ್ನು ನಾವು ಸಂಗ್ರಹಿಸಿದ್ದೇವೆ.",
+                    scholarshipTitle: "ಸ್ಕಾಲರ್‌ಶಿಪ್ ಮಾಹಿತಿ",
+                    scholarshipDesc: "ನಿಮ್ಮ ಕನಸುಗಳಿಗೆ ಹಣ ಒದಗಿಸಲು ಸ್ಕಾಲರ್‌ಶಿಪ್‌ಗಳನ್ನು ಅನ್ವೇಷಿಸಿ. ಅವೆಲ್ಲವನ್ನೂ ನಿಮಗಾಗಿ ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ ಸಂಗ್ರಹಿಸಿದ್ದೇವೆ.",
+                    studyTitle: "ಅಧ್ಯಯನ ಸಾಮಗ್ರಿಗಳು",
+                    studyDesc: "ನಿಮ್ಮ ತರಗತಿಗಳಿಗೆ ಸಹಾಯ ಪಡೆಯಿರಿ. ಟಿಪ್ಪಣಿಗಳನ್ನು ಪ್ರವೇಶಿಸಿ ಮತ್ತು ನಿಮ್ಮ ಸ್ವಂತ ವೇಗದಲ್ಲಿ ಕಲಿಯಲು ಸಹಾಯಕವಾದ ವೀಡಿಯೊಗಳನ್ನು ವೀಕ್ಷಿಸಿ.",
+                    leafTitle: "ಎಲೆ ರೋಗನಿರ್ಣಯ",
+                    leafDesc: "ನಿಮ್ಮ ಕುಟುಂಬದ ಜಮೀನಿಗೆ ಸಹಾಯ ಮಾಡಿ. ರೋಗಪೀಡಿತ ಎಲೆಯ ಫೋಟೋವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ, ಮತ್ತು ನಾವು ಸಮಸ್ಯೆಯನ್ನು ಗುರುತಿಸಲು ಮತ್ತು ಪರಿಹಾರವನ್ನು ಸೂಚಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತೇವೆ.",
+                    leafButton: "ಎಲೆಯನ್ನು ವಿಶ್ಲೇಷಿಸಿ",
+                    mentorTab: "ಮಾರ್ಗದರ್ಶಕರನ್ನು ಹುಡುಕಿ",
+                    teacherTab: "ಶಿಕ್ಷಕರ ಮೂಲೆ",
+                    mentorTitle: "ಮಾರ್ಗದರ್ಶಕರನ್ನು ಹುಡುಕಿ",
+                    mentorDesc: "ಸಿಲುಕಿಕೊಂಡಿದ್ದೀರಾ? ವೃತ್ತಿ ಅಥವಾ ತರಗತಿಗಳ ಬಗ್ಗೆ ಸಲಹೆ ಬೇಕೇ? ನಿಮಗೆ ಸಹಾಯ ಮಾಡಲು ಇಲ್ಲಿದ್ದಾರೆ ಅನುಭವಿ ಮಾರ್ಗದರ್ಶಕರು.",
+                    mentorButton: "ಈಗಲೇ ಸಂಪರ್ಕಿಸಿ",
+                    teacherTitle: "ಸಮಯ ಕೋಷ್ಟಕ ಜನರೇಟರ್",
+                    teacherDesc: "ಯಾದೃಚ್ಛಿಕ ವರ್ಗ ವೇಳಾಪಟ್ಟಿಯನ್ನು ರಚಿಸಲು ನಿಮಗೆ ಸಹಾಯ ಮಾಡುವ ಒಂದು ಸರಳ ಸಾಧನ.",
+                    ttLabelSubjects: "ವಿಷಯಗಳು (ಕಾಮಾದಿಂದ ಬೇರ್ಪಡಿಸಿ):",
+                    ttLabelPeriods: "ಪ್ರತಿ ದಿನದ ಪೀರಿಯಡ್‌ಗಳು:",
+                    ttLabelDays: "ದಿನಗಳ ಸಂಖ್ಯೆ:",
+                    ttButton: "ರಚಿಸಿ",
+                    ttHeaderDay: "ದಿನ",
+                    ttHeaderPeriod: "ಪೀರಿಯಡ್",
+                    schCardLink: "ಈಗಲೇ ಅನ್ವಯಿಸಿ",
+                    schNationalMeritTitle: "ರಾಷ್ಟ್ರೀಯ ಮೆರಿಟ್ ಸ್ಕಾಲರ್‌ಶಿಪ್",
+                    schNationalMeritDesc: "ಅತ್ಯುತ್ತಮ ಶೈಕ್ಷಣಿಕ ದಾಖಲೆಗಳನ್ನು ಹೊಂದಿರುವ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ.",
+                    schNationalMeritAmount: "₹50,000 / ವರ್ಷ",
+                    schNationalMeritEligibility: "12 ನೇ ತರಗತಿಯಲ್ಲಿ ಅಗ್ರ 1%",
+                    schNationalMeritDeadline: "ಗಡುವು: ಅಕ್ಟೋಬರ್ 31, 2025",
+                    schRuralTalentTitle: "ಗ್ರಾಮೀಣ ಪ್ರತಿಭಾ ಸ್ಕಾಲರ್‌ಶಿಪ್",
+                    schRuralTalentDesc: "ಗ್ರಾಮೀಣ ಜಿಲ್ಲೆಗಳ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ನಿರ್ದಿಷ್ಟ ನೆರವು.",
+                    schRuralTalentAmount: "₹25,000 ಒಂದು ಬಾರಿ",
+                    schRuralTalentEligibility: "ಗ್ರಾಮೀಣ ಜಿಲ್ಲಾ ಪ್ರಮಾಣಪತ್ರ ಹೊಂದಿರಬೇಕು",
+                    schRuralTalentDeadline: "ಗಡುವು: ನವೆಂಬರ್ 15, 2025",
+                    schAgriTechTitle: "ಕೃಷಿ-ಟೆಕ್ ಇನ್ನೋವೇಟರ್ಸ್ ಗ್ರಾಂಟ್",
+                    schAgriTechDesc: "ಕೃಷಿ ಅಥವಾ ತಂತ್ರಜ್ಞಾನದಲ್ಲಿ ಪದವಿ ಪಡೆಯುತ್ತಿರುವ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ.",
+                    schAgriTechAmount: "₹1,00,000 ಪ್ರಾಜೆಕ್ಟ್ ಗ್ರಾಂಟ್",
+                    schAgriTechEligibility: "ಬಿ.ಟೆಕ್/ಬಿ.ಎಸ್ಸಿ ಕೃಷಿಯಲ್ಲಿ ದಾಖಲಾಗಿದ್ದಾರೆ",
+                    schAgriTechDeadline: "ಗಡುವು: ಡಿಸೆಂಬರ್ 1, 2025",
+                    studyCardViewNotes: "ಟಿಪ್ಪಣಿಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+                    studyCardWatchVideo: "ವೀಡಿಯೊ ವೀಕ್ಷಿಸಿ",
+                    studyMathTitle: "ಗಣಿತ",
+                    studyScienceTitle: "ವಿಜ್ಞಾನ",
+                    studyComputerTitle: "ಮೂಲ ಕಂಪ್ಯೂಟರ್ ಕೌಶಲ್ಯಗಳು",
+                    studyAgriTitle: "ಕೃಷಿ ಪರಿಚಯ",
+                    diagResultTitle: "ವಿಶ್ಲೇಷಣೆ ಪೂರ್ಣಗೊಂಡಿದೆ",
+                    diagResultProb: "ಸಮಸ್ಯೆ: ಬೂದಿ ರೋಗ",
+                    diagResultSol: "ಪರಿಹಾರ: ಬೇವಿನ ಎಣ್ಣೆ ಅಥವಾ ಸೂಕ್ತವಾದ ಶಿಲೀಂಧ್ರನಾಶಕವನ್ನು ಅನ್ವಯಿಸಿ. ಸರಿಯಾದ ಗಾಳಿಯ ಪ್ರಸರಣವನ್ನು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
+                    diagError: "ದಯವಿಟ್ಟು ಮೊದಲು ಒಂದು ಚಿತ್ರವನ್ನು ಅಪ್ಲೋಡ್ ಮಾಡಿ.",
+                    chatHeader: "ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?",
+                    chatWelcome: "ಸ್ವಾಗತ! ಸ್ಕಾಲರ್‌ಶಿಪ್‌ಗಳು, ಅಧ್ಯಯನ ಸಾಮಗ್ರಿಗಳು, ಅಥವಾ ಎಲೆ ರೋಗನಿರ್ಣಯದ ಬಗ್ಗೆ ನನ್ನನ್ನು ಕೇಳಿ.",
+                    chatPlaceholder: "ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ...",
+                    chatResponseScholarship: "'ಸ್ಕಾಲರ್‌ಶಿಪ್ ಮಾಹಿತಿ' ಕಾರ್ಡ್‌ನಲ್ಲಿ ಲಭ್ಯವಿರುವ ಎಲ್ಲಾ ಸ್ಕಾಲರ್‌ಶಿಪ್‌ಗಳನ್ನು ನೀವು ಕಾಣಬಹುದು. ನಾನು ಗ್ರಾಮೀಣ ಪ್ರತಿಭಾ ಸ್ಕಾಲರ್‌ಶಿಪ್ ಮತ್ತು ರಾಷ್ಟ್ರೀಯ ಮೆರಿಟ್ ಸ್ಕಾಲರ್‌ಶಿಪ್ ಅನ್ನು ನೋಡುತ್ತಿದ್ದೇನೆ!",
+                    chatResponseStudy: "'ಅಧ್ಯಯನ ಸಾಮಗ್ರಿಗಳು' ಕಾರ್ಡ್‌ನಲ್ಲಿ ಗಣಿತ, ವಿಜ್ಞಾನ, ಮತ್ತು ಕಂಪ್ಯೂಟರ್‌ನಂತಹ ವಿಷಯಗಳಿಗೆ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳಿಗೆ ಲಿಂಕ್‌ಗಳಿವೆ. ನಿಮಗೆ ಸಹಾಯ ಬೇಕಾದ ನಿರ್ದಿಷ್ಟ ವಿಷಯವಿದೆಯೇ?",
+                    chatResponseLeaf: "ದಯವಿಟ್ಟು 'ಎಲೆ ರೋಗನಿರ್ಣಯ' ಕಾರ್ಡ್‌ನಲ್ಲಿ ಎಲೆಯ ಫೋಟೋವನ್ನು ಅಪ್ಲೋಡ್ ಮಾಡಿ. ನೀವು ಅಪ್ಲೋಡ್ ಮಾಡಿದ ನಂತರ, ನಾನು ಪರಿಹಾರವನ್ನು ಕಂಡುಹಿಡಿಯಲು ಸಹಾಯ ಮಾಡಬಲ್ಲೆ.",
+                    chatResponseMentor: "'ಕಮ್ಯೂನಿಟಿ ಹಬ್' ಕಾರ್ಡ್‌ನಲ್ಲಿ 'ಮಾರ್ಗದರ್ಶಕರನ್ನು ಹುಡುಕಿ' ಟ್ಯಾಬ್ ಇದೆ. ಪ್ರಾರಂಭಿಸಲು ನೀವು 'ಈಗಲೇ ಸಂಪರ್ಕಿಸಿ' ಕ್ಲಿಕ್ ಮಾಡಬಹುದು.",
+                    chatResponseDefault: "ಕ್ಷಮಿಸಿ, ಅದಕ್ಕೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬೇಕೆಂದು ನನಗೆ ಖಚಿತವಿಲ್ಲ. ನೀವು ಸ್ಕಾಲರ್‌ಶಿಪ್‌ಗಳು, ಅಧ್ಯಯನ ಸಾಮಗ್ರಿಗಳು, ಮಾರ್ಗದರ್ಶಕರು, ಅಥವಾ ಎಲೆ ರೋಗನಿರ್ಣಯದ ಬಗ್ಗೆ ಕೇಳಲು ಪ್ರಯತ್ನಿಸಬಹುದು."
+                }
+            };
+
+            // Data for sample scholarship cards
+            const sampleScholarshipData = [
+                {
+                    titleKey: "schNationalMeritTitle",
+                    descKey: "schNationalMeritDesc",
+                    amountKey: "schNationalMeritAmount",
+                    eligibilityKey: "schNationalMeritEligibility",
+                    deadlineKey: "schNationalMeritDeadline",
+                    link: "#"
+                },
+                {
+                    titleKey: "schRuralTalentTitle",
+                    descKey: "schRuralTalentDesc",
+                    amountKey: "schRuralTalentAmount",
+                    eligibilityKey: "schRuralTalentEligibility",
+                    deadlineKey: "schRuralTalentDeadline",
+                    link: "#"
+                },
+                {
+                    titleKey: "schAgriTechTitle",
+                    descKey: "schAgriTechDesc",
+                    amountKey: "schAgriTechAmount",
+                    eligibilityKey: "schAgriTechEligibility",
+                    deadlineKey: "schAgriTechDeadline",
+                    link: "#"
+                }
+            ];
+
+            // Data for sample study materials
+            const sampleStudyData = [
+                {
+                    titleKey: "studyMathTitle",
+                    notesLink: "https://hi.wikipedia.org/wiki/%E0%A4%AC%E0%A5%80%E0%A4%9C%E0%A4%97%E0%A4%A3%E0%A4%BF%E0%A4%A4", // Algebra
+                    videoLink: "https://www.youtube.com/watch?v=syr81-1D0mQ" // "Number System" in Hindi
+                },
+                {
+                    titleKey: "studyScienceTitle",
+                    notesLink: "https://hi.wikipedia.org/wiki/%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B6_%E0%A4%B8%E0%A4%82%E0%A4%B6%E0%A5%8D%E0%A4%B2%E0%A5%87%E0%A4%B7%E0%A4%A3", // Photosynthesis
+                    videoLink: "https://www.youtube.com/watch?v=p1-133P88xI" // "What is Science?" in Hindi
+                },
+                {
+                    titleKey: "studyComputerTitle",
+                    notesLink: "https://hi.wikipedia.org/wiki/%E0%A4%95%E0%A4%AE%E0%A5%8D%E0%A4%AA%E0%A5%8D%E0%A4%AF%E0%A5%82%E0%A4%9F%E0%A4%B0", // Computer
+                    videoLink: "https://www.youtube.com/watch?v=HGMJzHTWc-E" // "Basic Computer Course" in Hindi
+                },
+                {
+                    titleKey: "studyAgriTitle",
+                    notesLink: "https://hi.wikipedia.org/wiki/%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4_%E0%A4%AE%E0%A5%87%E0%A4%82_%E0%A4%95%E0%A5%83%E0%A4%B7%E0%A4%BF", // Agriculture in India
+                    videoLink: "https://www.youtube.com/watch?v=QPS-d-A3-8Q" // "Types of Farming" in Hindi
+                }
+            ];
+
+            // Data for a sample diagnosis result
+            const sampleDiagnosisData = {
+                titleKey: "diagResultTitle",
+                problemKey: "diagResultProb",
+                solutionKey: "diagResultSol"
+            };
+
+            // --- KEY ELEMENTS ---
+            const languageSelector = document.getElementById("language-switcher");
+            const diagnosisButton = document.getElementById("diagnose-button");
+            const diagnosisResultArea = document.getElementById("diagnosis-result");
+            const leafUploader = document.getElementById("leaf-uploader");
+            const scholarshipContainer = document.getElementById("scholarship-card-container");
+            const studyContainer = document.getElementById("study-card-container");
+            const mentorTab = document.getElementById("mentor-tab");
+            const teacherTab = document.getElementById("teacher-tab");
+            const mentorContent = document.getElementById("mentor-content");
+            const teacherContent = document.getElementById("teacher-content");
+            const ttGenerateBtn = document.getElementById("tt-generate-btn");
+            const ttResult = document.getElementById("tt-result");
+
+            // Chatbot elements
+            const chatbotToggle = document.getElementById("chatbot-toggle");
+            const chatbotWindow = document.getElementById("chatbot-window");
+            const chatBody = document.getElementById("chat-body");
+            const chatInput = document.getElementById("chat-input");
+            const chatSend = document.getElementById("chat-send");
+            
+            // --- CORE FUNCTIONS ---
+
+            // Function to update all text on the page based on the selected language
+            const updatePageText = (languageCode) => {
+                const translation = languageContent[languageCode];
+                if (!translation) {
+                    console.warn(`No translation found for language: ${languageCode}`);
+                    return;
+                }
+
+                // Update all elements with a 'data-lang-key' attribute
+                document.querySelectorAll("[data-lang-key]").forEach(element => {
+                    const key = element.getAttribute("data-lang-key");
+                    if (translation[key]) {
+                        if (element.hasAttribute('placeholder')) {
+                            element.placeholder = translation[key];
+                        } else {
+                            element.textContent = translation[key];
+                        }
+                    }
+                });
+            };
+
+            // Function to build and display scholarship cards
+            const showScholarships = (languageCode) => {
+                const translation = languageContent[languageCode];
+                scholarshipContainer.innerHTML = ""; // Clear old cards
+
+                sampleScholarshipData.forEach(scholarship => {
+                    const cardHTML = `
+                        <div class="border border-gray-200 rounded-lg p-4 transition-shadow duration-200 hover:shadow-md">
+                            <h4 class="font-semibold text-lg text-gray-800">${translation[scholarship.titleKey]}</h4>
+                            <p class="text-sm text-gray-600 mb-2">${translation[scholarship.descKey]}</p>
+                            <p class="text-sm font-medium text-primary">${translation[scholarship.amountKey]}</p>
+                            <p class="text-xs text-gray-500 mt-1">${translation[scholarship.eligibilityKey]}</p>
+                            <p class="text-xs text-red-600 font-medium mt-1">${translation[scholarship.deadlineKey]}</p>
+                            <a href="${scholarship.link}" target="_blank" rel="noopener noreferrer" class="inline-block bg-primary text-white px-3 py-1 rounded-md text-sm font-semibold mt-3 hover:bg-opacity-90">${translation["schCardLink"]}</a>
+                        </div>
+                    `;
+                    scholarshipContainer.innerHTML += cardHTML;
+                });
+            };
+
+            // Function to build and display study material cards
+            const buildStudyMaterials = (languageCode) => {
+                const translation = languageContent[languageCode];
+                studyContainer.innerHTML = ""; // Clear old cards
+
+                sampleStudyData.forEach(material => {
+                    const cardHTML = `
+                        <div class="border border-gray-200 rounded-lg p-4 transition-shadow duration-200 hover:shadow-md">
+                            <h4 class="font-semibold text-lg text-gray-800">${translation[material.titleKey]}</h4>
+                            <div class="flex space-x-3 mt-3">
+                                <a href="${material.notesLink}" target="_blank" rel="noopener noreferrer" class="inline-block bg-primary-light text-primary px-3 py-1 rounded-md text-sm font-semibold hover:bg-teal-100">${translation["studyCardViewNotes"]}</a>
+                                <a href="${material.videoLink}" target="_blank" rel="noopener noreferrer" class="inline-block bg-primary-light text-primary px-3 py-1 rounded-md text-sm font-semibold hover:bg-teal-100">${translation["studyCardWatchVideo"]}</a>
+                            </div>
+                        </div>
+                    `;
+                    studyContainer.innerHTML += cardHTML;
+                });
+            };
+
+            // Function to simulate a leaf diagnosis
+            const runDiagnosis = () => {
+                const lang = languageSelector.value;
+                const translation = languageContent[lang];
+
+                if (leafUploader.files.length === 0) {
+                    diagnosisResultArea.innerHTML = `<p class="text-red-600 text-sm">${translation["diagError"]}</p>`;
+                    return;
+                }
+
+                const resultHTML = `
+                    <p class="font-semibold text-gray-800">${translation[sampleDiagnosisData.titleKey]}</p>
+                    <p class="text-sm"><strong>${translation[sampleDiagnosisData.problemKey]}</strong></p>
+                    <p class="text-sm">${translation[sampleDiagnosisData.solutionKey]}</p>
+                `;
+                diagnosisResultArea.innerHTML = resultHTML;
+            };
+
+            // Function to handle language change
+            const onLanguageChange = () => {
+                const newLang = languageSelector.value;
+                updatePageText(newLang);
+                showScholarships(newLang);
+                buildStudyMaterials(newLang);
+                // Clear any old diagnosis results
+                diagnosisResultArea.innerHTML = "";
+                // Clear timetable
+                ttResult.innerHTML = "";
+                // Clear and reset chat
+                chatBody.innerHTML = `<div class="chat-message bot" data-lang-key="chatWelcome">${languageContent[newLang].chatWelcome}</div>`;
+            };
+
+            // Function for tabbed interface
+            const setupTabs = () => {
+                mentorTab.addEventListener("click", () => {
+                    mentorTab.classList.add("active");
+                    teacherTab.classList.remove("active");
+                    mentorContent.classList.add("active");
+                    teacherContent.classList.remove("active");
+                });
+                teacherTab.addEventListener("click", () => {
+                    teacherTab.classList.add("active");
+                    mentorTab.classList.remove("active");
+                    teacherContent.classList.add("active");
+                    mentorContent.classList.remove("active");
+                });
+            };
+
+            // Function for Timetable Generator
+            const generateTimetable = () => {
+                const subjects = document.getElementById("tt-subjects").value.split(',').map(s => s.trim()).filter(s => s.length > 0);
+                const periods = parseInt(document.getElementById("tt-periods").value, 10);
+                const days = parseInt(document.getElementById("tt-days").value, 10);
+                const lang = languageSelector.value;
+                const translation = languageContent[lang];
+
+                if (subjects.length === 0 || isNaN(periods) || isNaN(days) || periods <= 0 || days <= 0) {
+                    ttResult.innerHTML = `<p class="text-red-600 text-sm">Please provide valid inputs.</p>`;
+                    return;
+                }
+
+                let tableHTML = `<table class="min-w-full bg-white border border-gray-300 mt-4"><thead><tr class="bg-gray-100">`;
+                tableHTML += `<th class="py-2 px-3 border-b text-left text-sm font-semibold text-gray-600">${translation.ttHeaderDay}</th>`;
+                for (let i = 1; i <= periods; i++) {
+                    tableHTML += `<th class="py-2 px-3 border-b text-left text-sm font-semibold text-gray-600">${translation.ttHeaderPeriod} ${i}</th>`;
+                }
+                tableHTML += `</tr></thead><tbody>`;
+
+                for (let d = 1; d <= days; d++) {
+                    tableHTML += `<tr>`;
+                    tableHTML += `<td class="py-2 px-3 border-b text-sm text-gray-700 font-medium">${translation.ttHeaderDay} ${d}</td>`;
+                    for (let p = 1; p <= periods; p++) {
+                        const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
+                        tableHTML += `<td class="py-2 px-3 border-b text-sm text-gray-700">${randomSubject}</td>`;
+                    }
+                    tableHTML += `</tr>`;
+                }
+                tableHTML += `</tbody></table>`;
+                ttResult.innerHTML = tableHTML;
+            };
+
+            // --- CHATBOT LOGIC ---
+            chatbotToggle.addEventListener("click", () => {
+                const window = chatbotWindow;
+                if (window.style.display === "flex") {
+                    window.style.display = "none";
+                    chatbotToggle.innerHTML = `<span>&#128172;</span>`;
+                } else {
+                    window.style.display = "flex";
+                    chatbotToggle.innerHTML = `<span>&times;</span>`;
+                }
+            });
+
+            const addChatMessage = (message, sender) => {
+                const msgDiv = document.createElement("div");
+                msgDiv.classList.add("chat-message", sender);
+                msgDiv.textContent = message;
+                chatBody.appendChild(msgDiv);
+                chatBody.scrollTop = chatBody.scrollHeight;
+            };
+
+            const getBotResponse = (userMessage) => {
+                const lang = languageSelector.value;
+                const translation = languageContent[lang];
+                const msg = userMessage.toLowerCase();
+
+                if (msg.includes("scholarship") || msg.includes(translation.scholarshipTitle.toLowerCase())) {
+                    return translation.chatResponseScholarship;
+                } else if (msg.includes("study") || msg.includes(translation.studyTitle.toLowerCase()) || msg.includes("notes") || msg.includes("video")) {
+                    return translation.chatResponseStudy;
+                } else if (msg.includes("leaf") || msg.includes(translation.leafTitle.toLowerCase()) || msg.includes("disease")) {
+                    return translation.chatResponseLeaf;
+                } else if (msg.includes("mentor") || msg.includes(translation.mentorTab.toLowerCase())) {
+                    return translation.chatResponseMentor;
+                } else {
+                    return translation.chatResponseDefault;
+                }
+            };
+
+            const handleChatSend = () => {
+                const message = chatInput.value.trim();
+                if (message === "") return;
+
+                addChatMessage(message, "user");
+                chatInput.value = "";
+
+                setTimeout(() => {
+                    const botResponse = getBotResponse(message);
+                    addChatMessage(botResponse, "bot");
+                }, 500);
+            };
+
+            chatSend.addEventListener("click", handleChatSend);
+            chatInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") {
+                    handleChatSend();
+                }
+            });
+
+            // --- EVENT LISTENERS ---
+
+            // Listen for changes on the language dropdown
+            languageSelector.addEventListener("change", onLanguageChange);
+            
+            // Listen for clicks on the diagnosis button
+            diagnosisButton.addEventListener("click", runDiagnosis);
+
+            // Listen for timetable generate button
+            ttGenerateBtn.addEventListener("click", generateTimetable);
+
+            // --- INITIALIZE WEBSITE ---
+
+            // Set up tabs
+            setupTabs();
+            
+            // Set the initial language (e.g., 'en') and load content
+            const initialLanguage = "en";
+            languageSelector.value = initialLanguage;
+            updatePageText(initialLanguage);
+            showScholarships(initialLanguage);
+            buildStudyMaterials(initialLanguage);
+        });
+    </script>
+
+</body>
+</html>
